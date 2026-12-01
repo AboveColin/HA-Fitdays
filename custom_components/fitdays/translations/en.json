@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Fitdays account",
-        "description": "Sign in with the same email and password you use in the Fitdays or Fitdays+ app. Your password is hashed before it is sent and is never stored in plain text.",
+        "description": "Sign in with the same email and password you use in the Fitdays app. Your password is hashed before it is sent and is never stored. Fitdays 2.0 allows one session per account: signing in here signs the phone app out, and signing in to the phone app again signs Home Assistant out.",
         "data": {
           "backend": "App",
           "email": "Email",
@@ -11,13 +11,13 @@
           "country": "Country code"
         },
         "data_description": {
-          "backend": "The app you use with your scale. Choose Fitdays+ if the Fitdays app moved your account there.",
+          "backend": "The cloud your account lives on. Choose Fitdays 2.0 if you use version 2 of the Fitdays app, Fitdays+ if the Fitdays app moved your account to Fitdays+, and Fitdays for app versions before 2.0.",
           "country": "Two-letter code of the country your Fitdays account is registered in, for example NL."
         }
       },
       "reauth_confirm": {
         "title": "Re-authenticate Fitdays",
-        "description": "The stored session for {email} is no longer valid. Enter the credentials again to reconnect. If the Fitdays app moved your account to Fitdays+, choose Fitdays+.",
+        "description": "The stored session for {email} is no longer valid. Enter the credentials again to reconnect. On Fitdays 2.0 this happens when someone signs in to the phone app, and signing in here signs the phone app out again.",
         "data": {
           "backend": "App",
           "email": "Email",
@@ -25,13 +25,13 @@
           "country": "Country code"
         },
         "data_description": {
-          "backend": "The app you use with your scale. Choose Fitdays+ if the Fitdays app moved your account there.",
+          "backend": "The cloud your account lives on. Choose Fitdays 2.0 if you use version 2 of the Fitdays app, Fitdays+ if the Fitdays app moved your account to Fitdays+, and Fitdays for app versions before 2.0.",
           "country": "Two-letter code of the country your Fitdays account is registered in, for example NL."
         }
       },
       "reconfigure": {
         "title": "Reconfigure Fitdays",
-        "description": "Sign in again to replace the stored session. The credentials must belong to the same Fitdays account as this entry.",
+        "description": "Sign in again to replace the stored session. The credentials must belong to the same account as this entry. On Fitdays 2.0, signing in here signs the phone app out.",
         "data": {
           "backend": "App",
           "email": "Email",
@@ -39,14 +39,14 @@
           "country": "Country code"
         },
         "data_description": {
-          "backend": "The app you use with your scale. Choose Fitdays+ if the Fitdays app moved your account there.",
+          "backend": "The cloud your account lives on. Choose Fitdays 2.0 if you use version 2 of the Fitdays app, Fitdays+ if the Fitdays app moved your account to Fitdays+, and Fitdays for app versions before 2.0.",
           "country": "Two-letter code of the country your Fitdays account is registered in, for example NL."
         }
       }
     },
     "error": {
       "cannot_connect": "Failed to connect to the Fitdays cloud.",
-      "invalid_auth": "Invalid email or password.",
+      "invalid_auth": "Invalid email or password, or the account is not on the chosen app's cloud. If you use version 2 of the Fitdays app, choose Fitdays 2.0.",
       "unknown": "Unexpected error."
     },
     "abort": {
@@ -59,6 +59,7 @@
   "selector": {
     "backend": {
       "options": {
+        "fitdays_v2": "Fitdays 2.0",
         "fitdays_plus": "Fitdays+",
         "fitdays": "Fitdays"
       }
@@ -66,29 +67,75 @@
   },
   "entity": {
     "sensor": {
-      "weight": { "name": "Weight" },
-      "bmi": { "name": "BMI" },
-      "body_fat": { "name": "Body fat" },
-      "body_fat_mass": { "name": "Body fat mass" },
-      "muscle": { "name": "Muscle" },
-      "muscle_mass": { "name": "Muscle mass" },
-      "skeletal_muscle": { "name": "Skeletal muscle" },
-      "skeletal_muscle_mass": { "name": "Skeletal muscle mass" },
-      "body_water": { "name": "Body water" },
-      "body_water_mass": { "name": "Body water mass" },
-      "bone_mass": { "name": "Bone mass" },
-      "protein": { "name": "Protein" },
-      "protein_mass": { "name": "Protein mass" },
-      "subcutaneous_fat": { "name": "Subcutaneous fat" },
-      "visceral_fat": { "name": "Visceral fat" },
-      "bmr": { "name": "Basal metabolic rate" },
-      "body_age": { "name": "Body age" },
-      "heart_rate": { "name": "Heart rate" },
-      "impedance": { "name": "Impedance" },
-      "target_weight": { "name": "Target weight" },
-      "weight_to_target": { "name": "Weight to target" },
-      "measurement_count": { "name": "Measurements" },
-      "last_measurement": { "name": "Last measurement" }
+      "weight": {
+        "name": "Weight"
+      },
+      "bmi": {
+        "name": "BMI"
+      },
+      "body_fat": {
+        "name": "Body fat"
+      },
+      "body_fat_mass": {
+        "name": "Body fat mass"
+      },
+      "muscle": {
+        "name": "Muscle"
+      },
+      "muscle_mass": {
+        "name": "Muscle mass"
+      },
+      "skeletal_muscle": {
+        "name": "Skeletal muscle"
+      },
+      "skeletal_muscle_mass": {
+        "name": "Skeletal muscle mass"
+      },
+      "body_water": {
+        "name": "Body water"
+      },
+      "body_water_mass": {
+        "name": "Body water mass"
+      },
+      "bone_mass": {
+        "name": "Bone mass"
+      },
+      "protein": {
+        "name": "Protein"
+      },
+      "protein_mass": {
+        "name": "Protein mass"
+      },
+      "subcutaneous_fat": {
+        "name": "Subcutaneous fat"
+      },
+      "visceral_fat": {
+        "name": "Visceral fat"
+      },
+      "bmr": {
+        "name": "Basal metabolic rate"
+      },
+      "body_age": {
+        "name": "Body age"
+      },
+      "heart_rate": {
+        "name": "Heart rate"
+      },
+      "impedance": {
+        "name": "Impedance"
+      },
+      "target_weight": {
+        "name": "Target weight"
+      },
+      "weight_to_target": {
+        "name": "Weight to target"
+      },
+      "measurement_count": {
+        "name": "Measurements"
+      },
+      "last_measurement": {
+        "name": "Last measurement"
+      }
     }
   }
 }

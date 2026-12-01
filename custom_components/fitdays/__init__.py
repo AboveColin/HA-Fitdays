@@ -16,7 +16,14 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 _LOGGER = logging.getLogger(__name__)
 
 try:
-    from fitdays import FitdaysClient, FitdaysPlusClient, PlusSession, Session
+    from fitdays import (
+        FitdaysClient,
+        FitdaysPlusClient,
+        FitdaysV2Client,
+        PlusSession,
+        Session,
+        V2Session,
+    )
     from fitdays.exceptions import FitdaysAuthError, FitdaysError
 except ImportError as err:  # pragma: no cover - handled by manifest requirements
     _LOGGER.error("Failed to import the fitdays package: %s", err)
@@ -26,8 +33,10 @@ from .backends import entry_backend
 from .const import (
     BACKEND_FITDAYS,
     BACKEND_PLUS,
+    BACKEND_V2,
     CONF_ACCESS_CODE,
     CONF_ACCESS_SIGN,
+    CONF_ACCESS_TOKEN_EXPIRES_AT,
     CONF_ACCOUNT_ID,
     CONF_ACTIVE_SUID,
     CONF_API_BASE,
@@ -38,6 +47,8 @@ from .const import (
     CONF_LANGUAGE,
     CONF_PASSWORD_HASH,
     CONF_REFRESH_TOKEN,
+    CONF_REFRESH_TOKEN_EXPIRES_AT,
+    CONF_TIMEZONE,
     CONF_TOKEN,
     CONF_UID,
     DOMAIN,
@@ -52,9 +63,33 @@ PLATFORMS: list[Platform] = [Platform.SENSOR]
 SCAN_INTERVAL = timedelta(minutes=30)
 
 
-def session_from_entry(entry: ConfigEntry) -> Session | PlusSession:
+AnySession = Session | PlusSession | V2Session
+AnyClient = FitdaysClient | FitdaysPlusClient | FitdaysV2Client
+
+CLIENT_CLASSES: dict[str, type[AnyClient]] = {
+    BACKEND_FITDAYS: FitdaysClient,
+    BACKEND_PLUS: FitdaysPlusClient,
+    BACKEND_V2: FitdaysV2Client,
+}
+
+
+def session_from_entry(entry: ConfigEntry) -> AnySession:
     """Rebuild the client session from the config-entry data."""
     data = entry.data
+    if entry_backend(data) == BACKEND_V2:
+        return V2Session(
+            access_token=data.get(CONF_TOKEN),
+            access_token_expires_at=data.get(CONF_ACCESS_TOKEN_EXPIRES_AT),
+            refresh_token=data.get(CONF_REFRESH_TOKEN),
+            refresh_token_expires_at=data.get(CONF_REFRESH_TOKEN_EXPIRES_AT),
+            account_id=data.get(CONF_ACCOUNT_ID),
+            email=data.get(CONF_EMAIL),
+            client_id=data.get(CONF_CLIENT_ID),
+            api_base=data.get(CONF_API_BASE),
+            country=data.get(CONF_COUNTRY),
+            language=data.get(CONF_LANGUAGE),
+            timezone=data.get(CONF_TIMEZONE),
+        )
     if entry_backend(data) == BACKEND_PLUS:
         return PlusSession(
             token=data.get(CONF_TOKEN),
@@ -80,8 +115,23 @@ def session_from_entry(entry: ConfigEntry) -> Session | PlusSession:
     )
 
 
-def entry_data_from_session(session: Session | PlusSession) -> dict[str, Any]:
+def entry_data_from_session(session: AnySession) -> dict[str, Any]:
     """Flatten a client session back into config-entry data."""
+    if isinstance(session, V2Session):
+        return {
+            CONF_BACKEND: BACKEND_V2,
+            CONF_TOKEN: session.access_token,
+            CONF_ACCESS_TOKEN_EXPIRES_AT: session.access_token_expires_at,
+            CONF_REFRESH_TOKEN: session.refresh_token,
+            CONF_REFRESH_TOKEN_EXPIRES_AT: session.refresh_token_expires_at,
+            CONF_ACCOUNT_ID: session.account_id,
+            CONF_EMAIL: session.email,
+            CONF_CLIENT_ID: session.client_id,
+            CONF_API_BASE: session.api_base,
+            CONF_COUNTRY: session.country,
+            CONF_LANGUAGE: session.language,
+            CONF_TIMEZONE: session.timezone,
+        }
     if isinstance(session, PlusSession):
         return {
             CONF_BACKEND: BACKEND_PLUS,
@@ -112,9 +162,7 @@ def entry_data_from_session(session: Session | PlusSession) -> dict[str, Any]:
 class FitdaysDataUpdateCoordinator(DataUpdateCoordinator):
     """Fetch the account's measurement history on a schedule."""
 
-    def __init__(
-        self, hass: HomeAssistant, client: FitdaysClient | FitdaysPlusClient
-    ) -> None:
+    def __init__(self, hass: HomeAssistant, client: AnyClient) -> None:
         super().__init__(
             hass,
             _LOGGER,
@@ -160,17 +208,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Fitdays from a config entry."""
     http_session = async_get_clientsession(hass)
 
-    def save_session(session: Session | PlusSession) -> None:
-        """Persist a renewed token back onto the config entry."""
+    def save_session(session: AnySession) -> None:
+        """
+        Persist a renewed token back onto the config entry.
+
+        For Fitdays 2.0 this is required, not a cache: each refresh invalidates
+        the previous refresh token, so a restart with the old one would fail.
+        """
         hass.config_entries.async_update_entry(
             entry,
             data={**entry.data, **entry_data_from_session(session)},
         )
 
     session = session_from_entry(entry)
-    client_class = (
-        FitdaysPlusClient if isinstance(session, PlusSession) else FitdaysClient
-    )
+    client_class = CLIENT_CLASSES[entry_backend(entry.data)]
     client = client_class.from_session(
         session,
         http_session=http_session,
