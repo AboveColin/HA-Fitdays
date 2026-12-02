@@ -53,14 +53,24 @@ restart.
 
 **Settings → Devices & Services → Add Integration → Fitdays**
 
-Pick the app you use with your scale, **Fitdays+** or **Fitdays**. Then enter
-the email and password you use in that app, plus the two-letter country code
-your account is registered in, `NL` by default.
+Pick the cloud your account lives on:
 
-Your password is hashed (double MD5, exactly as the app does it) before anything
-leaves Home Assistant, and only the digest is stored in the config entry, never
-the plaintext. The digest is what lets the integration silently renew an expired
-session without asking you to log in again.
+- **Fitdays 2.0** if you use version 2 of the Fitdays app.
+- **Fitdays+** if the Fitdays app moved your account to Fitdays+.
+- **Fitdays** for Fitdays app versions before 2.0.
+
+Then enter the email and password you use in that app, plus the two-letter
+country code your account is registered in, `NL` by default.
+
+For **Fitdays** and **Fitdays+**, your password is hashed (double MD5, exactly
+as the app does it) before anything leaves Home Assistant, and only the digest
+is stored in the config entry, never the plaintext. The digest is what lets the
+integration silently renew an expired session without asking you to log in
+again.
+
+For **Fitdays 2.0**, nothing derived from the password is stored. The entry
+keeps an access token and a refresh token, and renews them itself. See
+[Fitdays 2.0](#fitdays-20) for what that means in practice.
 
 ## Entities
 
@@ -115,6 +125,29 @@ password.
 
 Fitdays+ numbers its member profiles differently, so the sensors come back as
 new entities. Long-term history from the old entities stays where it is.
+
+### Fitdays 2.0
+
+The Fitdays 2.0 app moves accounts to a new cloud. After that, the old Fitdays
+login either fails or keeps working without any weigh-in taken since. In both
+cases, add the integration again or reconfigure it with **Fitdays 2.0**, using
+the same email and password.
+
+- **One session per account.** Signing in from Home Assistant signs the phone
+  app out, and signing in to the phone app again signs Home Assistant out. Home
+  Assistant then asks you to re-authenticate. It never signs in by itself, so
+  it cannot take the session back from your phone without you.
+- The login finds the region (EU, US or China) itself, starting from the
+  country code.
+- Heart rate is not read from Fitdays 2.0 yet, because the format of that field
+  is not known.
+- Fitdays 2.0 numbers its member profiles differently, so the sensors come back
+  as new entities. Long-term history from the old entities stays where it is.
+
+The protocol comes from measurements in
+[issue #11](https://github.com/AboveColin/HA-Fitdays/issues/11). Logins on
+China and US accounts were confirmed there. A login on an EU account has not
+been confirmed yet; reports are welcome.
 
 ## Notes and limitations
 

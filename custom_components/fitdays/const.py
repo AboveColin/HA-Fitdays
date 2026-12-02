@@ -18,12 +18,19 @@ CONF_LANGUAGE = "language"
 CONF_BACKEND = "backend"
 BACKEND_FITDAYS = "fitdays"
 BACKEND_PLUS = "fitdays_plus"
+BACKEND_V2 = "fitdays_v2"
 
 # Fitdays+ session keys
 CONF_ACCOUNT_ID = "account_id"
 CONF_ACCESS_CODE = "access_code"
 CONF_ACCESS_SIGN = "access_sign"
 CONF_CLIENT_ID = "client_id"
+
+# Fitdays 2.0 session keys. The access token is stored under CONF_TOKEN and
+# the refresh token under CONF_REFRESH_TOKEN.
+CONF_ACCESS_TOKEN_EXPIRES_AT = "access_token_expires_at"
+CONF_REFRESH_TOKEN_EXPIRES_AT = "refresh_token_expires_at"
+CONF_TIMEZONE = "timezone"
 
 # Config flow input keys
 CONF_PASSWORD = "password"

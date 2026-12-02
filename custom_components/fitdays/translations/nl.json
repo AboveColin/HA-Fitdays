@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Fitdays-account",
-        "description": "Log in met hetzelfde e-mailadres en wachtwoord als in de Fitdays- of Fitdays+-app. Je wachtwoord wordt gehasht voordat het verstuurd wordt en wordt nooit als platte tekst opgeslagen.",
+        "description": "Log in met hetzelfde e-mailadres en wachtwoord als in de Fitdays-app. Je wachtwoord wordt gehasht voordat het verstuurd wordt en wordt nooit opgeslagen. Fitdays 2.0 staat één sessie per account toe: inloggen hier logt de telefoon-app uit, en opnieuw inloggen in de telefoon-app logt Home Assistant uit.",
         "data": {
           "backend": "App",
           "email": "E-mailadres",
@@ -11,13 +11,13 @@
           "country": "Landcode"
         },
         "data_description": {
-          "backend": "De app die je met je weegschaal gebruikt. Kies Fitdays+ als de Fitdays-app je account daarheen heeft verhuisd.",
+          "backend": "De cloud waar je account staat. Kies Fitdays 2.0 als je versie 2 van de Fitdays-app gebruikt, Fitdays+ als de Fitdays-app je account naar Fitdays+ heeft verhuisd, en Fitdays voor app-versies vóór 2.0.",
           "country": "Tweeletterige code van het land waar je Fitdays-account geregistreerd is, bijvoorbeeld NL."
         }
       },
       "reauth_confirm": {
         "title": "Fitdays opnieuw verbinden",
-        "description": "De opgeslagen sessie voor {email} is niet meer geldig. Voer de inloggegevens opnieuw in om te herverbinden. Heeft de Fitdays-app je account naar Fitdays+ verhuisd, kies dan Fitdays+.",
+        "description": "De opgeslagen sessie voor {email} is niet meer geldig. Vul je gegevens opnieuw in om weer te verbinden. Bij Fitdays 2.0 gebeurt dit als iemand inlogt in de telefoon-app, en inloggen hier logt de telefoon-app weer uit.",
         "data": {
           "backend": "App",
           "email": "E-mailadres",
@@ -25,13 +25,13 @@
           "country": "Landcode"
         },
         "data_description": {
-          "backend": "De app die je met je weegschaal gebruikt. Kies Fitdays+ als de Fitdays-app je account daarheen heeft verhuisd.",
+          "backend": "De cloud waar je account staat. Kies Fitdays 2.0 als je versie 2 van de Fitdays-app gebruikt, Fitdays+ als de Fitdays-app je account naar Fitdays+ heeft verhuisd, en Fitdays voor app-versies vóór 2.0.",
           "country": "Tweeletterige code van het land waar je Fitdays-account geregistreerd is, bijvoorbeeld NL."
         }
       },
       "reconfigure": {
         "title": "Fitdays opnieuw instellen",
-        "description": "Log opnieuw in om de opgeslagen sessie te vervangen. De inloggegevens moeten bij hetzelfde Fitdays-account horen als deze invoer.",
+        "description": "Log opnieuw in om de opgeslagen sessie te vervangen. De gegevens moeten bij hetzelfde account horen als deze integratie. Bij Fitdays 2.0 logt inloggen hier de telefoon-app uit.",
         "data": {
           "backend": "App",
           "email": "E-mailadres",
@@ -39,14 +39,14 @@
           "country": "Landcode"
         },
         "data_description": {
-          "backend": "De app die je met je weegschaal gebruikt. Kies Fitdays+ als de Fitdays-app je account daarheen heeft verhuisd.",
+          "backend": "De cloud waar je account staat. Kies Fitdays 2.0 als je versie 2 van de Fitdays-app gebruikt, Fitdays+ als de Fitdays-app je account naar Fitdays+ heeft verhuisd, en Fitdays voor app-versies vóór 2.0.",
           "country": "Tweeletterige code van het land waar je Fitdays-account geregistreerd is, bijvoorbeeld NL."
         }
       }
     },
     "error": {
       "cannot_connect": "Kan geen verbinding maken met de Fitdays-cloud.",
-      "invalid_auth": "Ongeldig e-mailadres of wachtwoord.",
+      "invalid_auth": "Ongeldig e-mailadres of wachtwoord, of het account staat niet in de cloud van de gekozen app. Gebruik je versie 2 van de Fitdays-app, kies dan Fitdays 2.0.",
       "unknown": "Onverwachte fout."
     },
     "abort": {
@@ -59,6 +59,7 @@
   "selector": {
     "backend": {
       "options": {
+        "fitdays_v2": "Fitdays 2.0",
         "fitdays_plus": "Fitdays+",
         "fitdays": "Fitdays"
       }
@@ -66,29 +67,75 @@
   },
   "entity": {
     "sensor": {
-      "weight": { "name": "Gewicht" },
-      "bmi": { "name": "BMI" },
-      "body_fat": { "name": "Lichaamsvet" },
-      "body_fat_mass": { "name": "Vetmassa" },
-      "muscle": { "name": "Spieren" },
-      "muscle_mass": { "name": "Spiermassa" },
-      "skeletal_muscle": { "name": "Skeletspieren" },
-      "skeletal_muscle_mass": { "name": "Skeletspiermassa" },
-      "body_water": { "name": "Lichaamsvocht" },
-      "body_water_mass": { "name": "Vochtmassa" },
-      "bone_mass": { "name": "Botmassa" },
-      "protein": { "name": "Eiwit" },
-      "protein_mass": { "name": "Eiwitmassa" },
-      "subcutaneous_fat": { "name": "Onderhuids vet" },
-      "visceral_fat": { "name": "Visceraal vet" },
-      "bmr": { "name": "Basaal metabolisme" },
-      "body_age": { "name": "Lichaamsleeftijd" },
-      "heart_rate": { "name": "Hartslag" },
-      "impedance": { "name": "Impedantie" },
-      "target_weight": { "name": "Streefgewicht" },
-      "weight_to_target": { "name": "Nog te gaan" },
-      "measurement_count": { "name": "Metingen" },
-      "last_measurement": { "name": "Laatste meting" }
+      "weight": {
+        "name": "Gewicht"
+      },
+      "bmi": {
+        "name": "BMI"
+      },
+      "body_fat": {
+        "name": "Lichaamsvet"
+      },
+      "body_fat_mass": {
+        "name": "Vetmassa"
+      },
+      "muscle": {
+        "name": "Spieren"
+      },
+      "muscle_mass": {
+        "name": "Spiermassa"
+      },
+      "skeletal_muscle": {
+        "name": "Skeletspieren"
+      },
+      "skeletal_muscle_mass": {
+        "name": "Skeletspiermassa"
+      },
+      "body_water": {
+        "name": "Lichaamsvocht"
+      },
+      "body_water_mass": {
+        "name": "Vochtmassa"
+      },
+      "bone_mass": {
+        "name": "Botmassa"
+      },
+      "protein": {
+        "name": "Eiwit"
+      },
+      "protein_mass": {
+        "name": "Eiwitmassa"
+      },
+      "subcutaneous_fat": {
+        "name": "Onderhuids vet"
+      },
+      "visceral_fat": {
+        "name": "Visceraal vet"
+      },
+      "bmr": {
+        "name": "Basaal metabolisme"
+      },
+      "body_age": {
+        "name": "Lichaamsleeftijd"
+      },
+      "heart_rate": {
+        "name": "Hartslag"
+      },
+      "impedance": {
+        "name": "Impedantie"
+      },
+      "target_weight": {
+        "name": "Streefgewicht"
+      },
+      "weight_to_target": {
+        "name": "Nog te gaan"
+      },
+      "measurement_count": {
+        "name": "Metingen"
+      },
+      "last_measurement": {
+        "name": "Laatste meting"
+      }
     }
   }
 }

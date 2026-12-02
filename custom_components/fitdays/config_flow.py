@@ -23,6 +23,7 @@ from .backends import entry_backend, entry_unique_id
 from .const import (
     BACKEND_FITDAYS,
     BACKEND_PLUS,
+    BACKEND_V2,
     CONF_BACKEND,
     CONF_COUNTRY,
     DEFAULT_COUNTRY,
@@ -35,18 +36,17 @@ _LOGGER = logging.getLogger(__name__)
 # with type PASSWORD makes the browser treat it as a password field.
 _SECRET = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
-# Fitdays+ comes first: the Fitdays app now moves accounts there, and a moved
-# account can no longer sign in to the original cloud.
+# Fitdays 2.0 comes first: the current Fitdays app moves accounts to that
+# cloud, and the original cloud stops receiving their weigh-ins.
 _BACKEND = SelectSelector(
     SelectSelectorConfig(
-        options=[BACKEND_PLUS, BACKEND_FITDAYS],
+        options=[BACKEND_V2, BACKEND_PLUS, BACKEND_FITDAYS],
         translation_key="backend",
         mode=SelectSelectorMode.LIST,
     )
 )
 
 try:
-    from fitdays import FitdaysClient, FitdaysPlusClient
     from fitdays.exceptions import (
         FitdaysAuthError,
         FitdaysError,
@@ -61,7 +61,7 @@ except ImportError as err:  # pragma: no cover - handled by manifest requirement
 def _credentials_schema(
     email: str = "",
     country: str = DEFAULT_COUNTRY,
-    backend: str = BACKEND_PLUS,
+    backend: str = BACKEND_V2,
 ) -> vol.Schema:
     """Build the app/email/password/country form, prefilled with what we know."""
     return vol.Schema(
@@ -88,19 +88,23 @@ class FitdaysConfigFlow(ConfigFlow, domain=DOMAIN):
         """Attempt a login. Returns (entry_data, error_key)."""
         # Import here so the module stays importable when the requirement is
         # still being installed.
-        from . import entry_data_from_session  # pylint: disable=import-outside-toplevel
-
-        client_class = (
-            FitdaysPlusClient
-            if user_input.get(CONF_BACKEND) == BACKEND_PLUS
-            else FitdaysClient
+        from . import (  # pylint: disable=import-outside-toplevel
+            CLIENT_CLASSES,
+            entry_data_from_session,
         )
+
+        backend = user_input.get(CONF_BACKEND) or BACKEND_FITDAYS
+        login_options: dict[str, Any] = {
+            "http_session": async_get_clientsession(self.hass),
+            "country": user_input.get(CONF_COUNTRY) or DEFAULT_COUNTRY,
+        }
+        if backend == BACKEND_V2:
+            login_options["timezone"] = str(self.hass.config.time_zone)
         try:
-            client = await client_class.login(
+            client = await CLIENT_CLASSES[backend].login(
                 user_input[CONF_EMAIL].strip(),
                 user_input[CONF_PASSWORD],
-                http_session=async_get_clientsession(self.hass),
-                country=user_input.get(CONF_COUNTRY) or DEFAULT_COUNTRY,
+                **login_options,
             )
         except FitdaysAuthError:
             return None, "invalid_auth"
