@@ -63,17 +63,17 @@ class FitdaysEntity(CoordinatorEntity[FitdaysDataUpdateCoordinator]):
         profile = self._profile
         scale = self._scale
         name = profile.display_name if profile else f"Profile {self._suid}"
-        info = DeviceInfo(
-            identifiers={(DOMAIN, f"{self._entry_id}_{self._suid}")},
-            manufacturer=MANUFACTURER,
-            name=name,
-            model=(scale.model or scale.name) if scale else "Fitdays scale",
-        )
+        fields: dict[str, Any] = {
+            "identifiers": {(DOMAIN, f"{self._entry_id}_{self._suid}")},
+            "manufacturer": MANUFACTURER,
+            "name": name,
+            "model": (scale.model or scale.name) if scale else "Fitdays scale",
+        }
         if scale and scale.serial:
-            info["serial_number"] = scale.serial
+            fields["serial_number"] = scale.serial
         if scale and scale.firmware_version:
-            info["sw_version"] = scale.firmware_version
-        return info
+            fields["sw_version"] = scale.firmware_version
+        return DeviceInfo(**fields)
 
     @property
     def available(self) -> bool:
