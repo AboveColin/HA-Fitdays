@@ -32,8 +32,9 @@ Assistant wherever you took it, with every metric and your existing history.
   and kg, skeletal muscle, body water, bone mass, protein, subcutaneous and
   visceral fat, BMR, body age and impedance.
 - Target weight and the distance to it.
-- `last_measurement` is a timestamp sensor, so an automation can trigger on a new
-  weigh-in.
+- A **Weigh-in** event for every new weigh-in, with the weight and the change since
+  the one before it.
+- Tape measurements such as waist and hips, for accounts on Fitdays 2.0.
 - Diagnostics, system health, and English and Dutch translations.
 
 ## Installation
@@ -90,10 +91,33 @@ Per member profile:
 | Basal metabolic rate | kcal |
 | Body age | years |
 | Last measurement | timestamp |
+| Waist, hip, chest and other circumferences | cm, Fitdays 2.0 only. A sensor appears once you have measured that part. Each keeps its own last value, with `measured_at` as an attribute |
 | Subcutaneous fat, Heart rate, Impedance, Target weight, Weight to target, Measurements | disabled by default, enable as needed |
 
 Heart rate only reports on scales that measure it (`measures_heart_rate` on the
 device). On a scale without it the sensor stays *unknown*, not *unavailable*.
+
+### An automation on a weigh-in
+
+The **Weigh-in** event entity fires for each new weigh-in. Its attributes are
+`weight_kg`, `change_kg`, `bmi`, `body_fat_pct`, `weight_only` and `measured_at`.
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: event.ada_weigh_in
+    not_from: "unavailable"
+    not_to: "unavailable"
+actions:
+  - action: notify.mobile_app_phone
+    data:
+      message: >-
+        {{ trigger.to_state.attributes.weight_kg }} kg
+        ({{ trigger.to_state.attributes.change_kg }} kg)
+```
+
+Home Assistant reads the cloud every 30 minutes, so the event can be that late. A
+weigh-in from the time that Home Assistant was off does not fire.
 
 ## History from the cloud
 

@@ -1,0 +1,7 @@
+# pytest-homeassistant-custom-component pins pytest, pytest-asyncio and pytest-cov.
+pytest-homeassistant-custom-component
+fitdays==1.3.0
+
+# habluetooth 10 removed recover_adapter, which pytest-homeassistant-custom-component
+# 0.13.375 patches in a fixture that every test uses.
+habluetooth==9.0.0; python_version >= "3.14"

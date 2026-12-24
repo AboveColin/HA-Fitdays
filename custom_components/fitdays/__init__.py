@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -31,6 +31,7 @@ except ImportError as err:  # pragma: no cover - handled by manifest requirement
 
 from .backends import entry_backend
 from .const import (
+    CIRCUMFERENCE_PARTS,
     BACKEND_FITDAYS,
     BACKEND_PLUS,
     BACKEND_V2,
@@ -56,7 +57,7 @@ from .const import (
 )
 from .statistics import async_import_history
 
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.EVENT, Platform.SENSOR]
 
 # Scales are weighed at most a handful of times a day, so there is nothing to
 # gain from polling hard.
@@ -159,6 +160,25 @@ def entry_data_from_session(session: AnySession) -> dict[str, Any]:
     }
 
 
+def latest_circumferences(
+    circumferences: list[Any], suid: Any
+) -> dict[str, tuple[float, datetime | None]]:
+    """Return the newest value of each part, and when it was measured.
+
+    Someone who only measures the waist this week keeps the hips of last week.
+    ``circumferences`` is ordered from new to old.
+    """
+    latest: dict[str, tuple[float, datetime | None]] = {}
+    for circumference in circumferences:
+        if str(circumference.suid) != str(suid):
+            continue
+        for part in CIRCUMFERENCE_PARTS:
+            value = getattr(circumference, f"{part}_cm")
+            if value is not None and part not in latest:
+                latest[part] = (value, circumference.measured_at)
+    return latest
+
+
 class FitdaysDataUpdateCoordinator(DataUpdateCoordinator):
     """Fetch the account's measurement history on a schedule."""
 
@@ -170,6 +190,20 @@ class FitdaysDataUpdateCoordinator(DataUpdateCoordinator):
             update_interval=SCAN_INTERVAL,
         )
         self.client = client
+        self._circumferences: list[Any] = []
+
+    async def _read_circumferences(self) -> None:
+        """Read the tape measurements, which only Fitdays 2.0 has.
+
+        They are an extra, so a failed read keeps the last ones and the
+        weigh-ins still arrive.
+        """
+        if not isinstance(self.client, FitdaysV2Client):
+            return
+        try:
+            self._circumferences = await self.client.get_body_circumferences()
+        except FitdaysError as err:
+            _LOGGER.debug("Fitdays tape measurements are unavailable: %s", err)
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Pull the account and reshape it per member profile."""
@@ -179,6 +213,7 @@ class FitdaysDataUpdateCoordinator(DataUpdateCoordinator):
             raise ConfigEntryAuthFailed(str(err)) from err
         except FitdaysError as err:
             raise UpdateFailed(f"Error fetching Fitdays data: {err}") from err
+        await self._read_circumferences()
 
         profiles: dict[str, dict[str, Any]] = {}
         for profile in result.profiles:
@@ -194,6 +229,9 @@ class FitdaysDataUpdateCoordinator(DataUpdateCoordinator):
                 "count": len(measurements),
                 "first_measured_at": (
                     measurements[-1].measured_at if measurements else None
+                ),
+                "circumferences": latest_circumferences(
+                    self._circumferences, profile.suid
                 ),
             }
 

@@ -2,13 +2,40 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from typing import Any
 
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity import Entity
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import FitdaysDataUpdateCoordinator
 from .const import DOMAIN, MANUFACTURER
+
+
+@callback
+def async_add_profile_entities(
+    entry: ConfigEntry,
+    coordinator: FitdaysDataUpdateCoordinator,
+    async_add_entities: AddEntitiesCallback,
+    entities_for_profile: Callable[[str], Iterable[Entity]],
+) -> None:
+    """Add entities for every member profile, also one added in the app later."""
+    known: set[str] = set()
+
+    @callback
+    def add_new_profiles() -> None:
+        profiles = (coordinator.data or {}).get("profiles") or {}
+        new = [suid for suid in profiles if suid not in known]
+        known.update(new)
+        if new:
+            async_add_entities(e for suid in new for e in entities_for_profile(suid))
+
+    add_new_profiles()
+    entry.async_on_unload(coordinator.async_add_listener(add_new_profiles))
 
 
 class FitdaysEntity(CoordinatorEntity[FitdaysDataUpdateCoordinator]):
