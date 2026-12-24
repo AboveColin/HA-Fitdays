@@ -106,7 +106,10 @@ class FitdaysConfigFlow(ConfigFlow, domain=DOMAIN):
                 user_input[CONF_PASSWORD],
                 **login_options,
             )
-        except FitdaysAuthError:
+        except FitdaysAuthError as err:
+            # The form only says that the login failed. The server's code tells
+            # a wrong password from an unknown account or region.
+            _LOGGER.warning("%s login refused: %s", backend, err)
             return None, "invalid_auth"
         except FitdaysNetworkError:
             return None, "cannot_connect"
