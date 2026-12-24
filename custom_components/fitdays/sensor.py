@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -13,13 +14,13 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfMass
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfLength, UnitOfMass
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import FitdaysDataUpdateCoordinator
 from .const import DOMAIN
-from .entity import FitdaysEntity
+from .entity import FitdaysEntity, async_add_profile_entities
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -269,25 +270,36 @@ async def async_setup_entry(
         "coordinator"
     ]
 
-    known: set[str] = set()
+    async_add_profile_entities(
+        entry,
+        coordinator,
+        async_add_entities,
+        lambda suid: [
+            FitdaysSensor(coordinator, entry.entry_id, suid, description)
+            for description in SENSORS
+        ],
+    )
+
+    measured: set[tuple[str, str]] = set()
 
     @callback
-    def _add_new_profiles() -> None:
-        """Create entities for profiles we have not seen yet."""
+    def _add_new_circumferences() -> None:
+        """Add a sensor for each part once it has been measured."""
         profiles = (coordinator.data or {}).get("profiles") or {}
-        new = [suid for suid in profiles if suid not in known]
-        if not new:
-            return
-        known.update(new)
-        async_add_entities(
-            FitdaysSensor(coordinator, entry.entry_id, suid, description)
-            for suid in new
-            for description in SENSORS
-        )
+        new = {
+            (suid, part)
+            for suid, profile_data in profiles.items()
+            for part in profile_data.get("circumferences") or {}
+        } - measured
+        measured.update(new)
+        if new:
+            async_add_entities(
+                FitdaysCircumferenceSensor(coordinator, entry.entry_id, suid, part)
+                for suid, part in sorted(new)
+            )
 
-    _add_new_profiles()
-    # A profile added in the app later should show up without a reload.
-    entry.async_on_unload(coordinator.async_add_listener(_add_new_profiles))
+    _add_new_circumferences()
+    entry.async_on_unload(coordinator.async_add_listener(_add_new_circumferences))
 
 
 class FitdaysSensor(FitdaysEntity, SensorEntity):
@@ -327,3 +339,40 @@ class FitdaysSensor(FitdaysEntity, SensorEntity):
             "height_cm": getattr(profile, "height_cm", None),
             "weight_only": getattr(latest, "is_weight_only", None),
         }
+
+
+class FitdaysCircumferenceSensor(FitdaysEntity, SensorEntity):
+    """The last tape measurement of one part of the body."""
+
+    _attr_device_class = SensorDeviceClass.DISTANCE
+    _attr_native_unit_of_measurement = UnitOfLength.CENTIMETERS
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 1
+    _attr_icon = "mdi:tape-measure"
+
+    def __init__(
+        self,
+        coordinator: FitdaysDataUpdateCoordinator,
+        entry_id: str,
+        suid: str,
+        part: str,
+    ) -> None:
+        super().__init__(coordinator, entry_id, suid, f"circumference_{part}")
+        self._part = part
+        self._attr_translation_key = f"circumference_{part}"
+
+    @property
+    def _circumference(self) -> tuple[float, datetime | None] | None:
+        """The value in cm and when it was measured."""
+        return (self._profile_data.get("circumferences") or {}).get(self._part)
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the circumference in cm."""
+        return self._circumference[0] if self._circumference else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return when this part was measured."""
+        measured_at = self._circumference[1] if self._circumference else None
+        return {"measured_at": measured_at.isoformat() if measured_at else None}

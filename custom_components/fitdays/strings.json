@@ -135,6 +135,47 @@
       },
       "last_measurement": {
         "name": "Last measurement"
+      },
+      "circumference_neck": {
+        "name": "Neck circumference"
+      },
+      "circumference_shoulder": {
+        "name": "Shoulder circumference"
+      },
+      "circumference_chest": {
+        "name": "Chest circumference"
+      },
+      "circumference_waist": {
+        "name": "Waist circumference"
+      },
+      "circumference_hip": {
+        "name": "Hip circumference"
+      },
+      "circumference_head": {
+        "name": "Head circumference"
+      },
+      "circumference_left_arm": {
+        "name": "Left arm circumference"
+      },
+      "circumference_right_arm": {
+        "name": "Right arm circumference"
+      },
+      "circumference_left_thigh": {
+        "name": "Left thigh circumference"
+      },
+      "circumference_right_thigh": {
+        "name": "Right thigh circumference"
+      },
+      "circumference_left_calf": {
+        "name": "Left calf circumference"
+      },
+      "circumference_right_calf": {
+        "name": "Right calf circumference"
+      }
+    },
+    "event": {
+      "weigh_in": {
+        "name": "Weigh-in"
       }
     }
   }

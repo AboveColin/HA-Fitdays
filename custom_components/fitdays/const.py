@@ -42,3 +42,19 @@ HISTORY_DAYS = 400
 MANUFACTURER = "Fitdays"
 
 DEFAULT_COUNTRY = "NL"
+
+# The parts that the Fitdays 2.0 app keeps a tape measurement of.
+CIRCUMFERENCE_PARTS = (
+    "neck",
+    "shoulder",
+    "chest",
+    "waist",
+    "hip",
+    "head",
+    "left_arm",
+    "right_arm",
+    "left_thigh",
+    "right_thigh",
+    "left_calf",
+    "right_calf",
+)

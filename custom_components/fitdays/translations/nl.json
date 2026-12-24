@@ -135,6 +135,47 @@
       },
       "last_measurement": {
         "name": "Laatste meting"
+      },
+      "circumference_neck": {
+        "name": "Nekomtrek"
+      },
+      "circumference_shoulder": {
+        "name": "Schouderomtrek"
+      },
+      "circumference_chest": {
+        "name": "Borstomtrek"
+      },
+      "circumference_waist": {
+        "name": "Taille-omtrek"
+      },
+      "circumference_hip": {
+        "name": "Heupomtrek"
+      },
+      "circumference_head": {
+        "name": "Hoofdomtrek"
+      },
+      "circumference_left_arm": {
+        "name": "Omtrek linkerarm"
+      },
+      "circumference_right_arm": {
+        "name": "Omtrek rechterarm"
+      },
+      "circumference_left_thigh": {
+        "name": "Omtrek linkerdij"
+      },
+      "circumference_right_thigh": {
+        "name": "Omtrek rechterdij"
+      },
+      "circumference_left_calf": {
+        "name": "Omtrek linkerkuit"
+      },
+      "circumference_right_calf": {
+        "name": "Omtrek rechterkuit"
+      }
+    },
+    "event": {
+      "weigh_in": {
+        "name": "Weging"
       }
     }
   }
