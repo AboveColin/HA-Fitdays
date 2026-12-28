@@ -7,7 +7,7 @@ real ones of the fitdays library, filled from rows in the documented shape.
 from __future__ import annotations
 
 from collections.abc import Generator
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -28,7 +28,7 @@ from custom_components.fitdays.backends import entry_unique_id
 from custom_components.fitdays.const import DOMAIN
 
 ADA, BEN = "2000001", "2000002"
-NOW = datetime(2026, 12, 24, 8, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 24, 8, 0, tzinfo=UTC)
 
 SESSIONS = {
     "fitdays_v2": V2Session(
