@@ -1,0 +1,182 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fitdays 帳號",
+        "description": "使用你在 Fitdays App 中登入的相同電子郵件和密碼登入。你的密碼在傳送前會經過雜湊處理，且從不儲存。Fitdays 2.0 每個帳號只允許一個工作階段：在此登入會讓手機 App 登出，而在手機 App 再次登入又會讓 Home Assistant 登出。",
+        "data": {
+          "backend": "App",
+          "email": "電子郵件",
+          "password": "密碼",
+          "country": "國家/地區代碼"
+        },
+        "data_description": {
+          "backend": "你的帳號所在的雲端。如果你使用的是 2.0 版 Fitdays App，請選擇 Fitdays 2.0；如果 Fitdays App 已將你的帳號遷移到 Fitdays+，請選擇 Fitdays+；2.0 之前的 App 版本請選擇 Fitdays。",
+          "country": "你的 Fitdays 帳號註冊國家/地區的兩位字母代碼，例如 CN。"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新驗證 Fitdays",
+        "description": "{email} 已儲存的工作階段不再有效。請重新輸入憑證以重新連線。在 Fitdays 2.0 上，有人在手機 App 登入時就會發生這種情況，而在此登入又會再次讓手機 App 登出。",
+        "data": {
+          "backend": "App",
+          "email": "電子郵件",
+          "password": "密碼",
+          "country": "國家/地區代碼"
+        },
+        "data_description": {
+          "backend": "你的帳號所在的雲端。如果你使用的是 2.0 版 Fitdays App，請選擇 Fitdays 2.0；如果 Fitdays App 已將你的帳號遷移到 Fitdays+，請選擇 Fitdays+；2.0 之前的 App 版本請選擇 Fitdays。",
+          "country": "你的 Fitdays 帳號註冊國家/地區的兩位字母代碼，例如 CN。"
+        }
+      },
+      "reconfigure": {
+        "title": "重新設定 Fitdays",
+        "description": "重新登入以取代已儲存的工作階段。憑證必須屬於本項目對應的同一個帳號。在 Fitdays 2.0 上，在此登入會讓手機 App 登出。",
+        "data": {
+          "backend": "App",
+          "email": "電子郵件",
+          "password": "密碼",
+          "country": "國家/地區代碼"
+        },
+        "data_description": {
+          "backend": "你的帳號所在的雲端。如果你使用的是 2.0 版 Fitdays App，請選擇 Fitdays 2.0；如果 Fitdays App 已將你的帳號遷移到 Fitdays+，請選擇 Fitdays+；2.0 之前的 App 版本請選擇 Fitdays。",
+          "country": "你的 Fitdays 帳號註冊國家/地區的兩位字母代碼，例如 CN。"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "無法連線到 Fitdays 雲端。",
+      "invalid_auth": "電子郵件或密碼無效，或該帳號不在所選 App 的雲端。如果你使用的是 2.0 版 Fitdays App，請選擇 Fitdays 2.0。",
+      "unknown": "發生未預期的錯誤。"
+    },
+    "abort": {
+      "already_configured": "此 Fitdays 帳號已設定。",
+      "reauth_successful": "重新驗證成功。",
+      "reconfigure_successful": "Fitdays 已重新設定。",
+      "account_mismatch": "這些憑證屬於另一個 Fitdays 帳號。請將該帳號新增為新的項目。"
+    }
+  },
+  "selector": {
+    "backend": {
+      "options": {
+        "fitdays_v2": "Fitdays 2.0",
+        "fitdays_plus": "Fitdays+",
+        "fitdays": "Fitdays"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "weight": {
+        "name": "體重"
+      },
+      "bmi": {
+        "name": "BMI"
+      },
+      "body_fat": {
+        "name": "體脂率"
+      },
+      "body_fat_mass": {
+        "name": "脂肪量"
+      },
+      "muscle": {
+        "name": "肌肉率"
+      },
+      "muscle_mass": {
+        "name": "肌肉量"
+      },
+      "skeletal_muscle": {
+        "name": "骨骼肌率"
+      },
+      "skeletal_muscle_mass": {
+        "name": "骨骼肌量"
+      },
+      "body_water": {
+        "name": "體水分率"
+      },
+      "body_water_mass": {
+        "name": "體水分量"
+      },
+      "bone_mass": {
+        "name": "骨量"
+      },
+      "protein": {
+        "name": "蛋白質率"
+      },
+      "protein_mass": {
+        "name": "蛋白質量"
+      },
+      "subcutaneous_fat": {
+        "name": "皮下脂肪"
+      },
+      "visceral_fat": {
+        "name": "內臟脂肪"
+      },
+      "bmr": {
+        "name": "基礎代謝率"
+      },
+      "body_age": {
+        "name": "身體年齡"
+      },
+      "heart_rate": {
+        "name": "心率"
+      },
+      "impedance": {
+        "name": "阻抗"
+      },
+      "target_weight": {
+        "name": "目標體重"
+      },
+      "weight_to_target": {
+        "name": "距目標體重"
+      },
+      "measurement_count": {
+        "name": "測量次數"
+      },
+      "last_measurement": {
+        "name": "最近測量"
+      },
+      "circumference_neck": {
+        "name": "頸圍"
+      },
+      "circumference_shoulder": {
+        "name": "肩圍"
+      },
+      "circumference_chest": {
+        "name": "胸圍"
+      },
+      "circumference_waist": {
+        "name": "腰圍"
+      },
+      "circumference_hip": {
+        "name": "臀圍"
+      },
+      "circumference_head": {
+        "name": "頭圍"
+      },
+      "circumference_left_arm": {
+        "name": "左上臂圍"
+      },
+      "circumference_right_arm": {
+        "name": "右上臂圍"
+      },
+      "circumference_left_thigh": {
+        "name": "左大腿圍"
+      },
+      "circumference_right_thigh": {
+        "name": "右大腿圍"
+      },
+      "circumference_left_calf": {
+        "name": "左小腿圍"
+      },
+      "circumference_right_calf": {
+        "name": "右小腿圍"
+      }
+    },
+    "event": {
+      "weigh_in": {
+        "name": "稱重"
+      }
+    }
+  }
+}
