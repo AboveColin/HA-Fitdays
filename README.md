@@ -35,7 +35,7 @@ Assistant wherever you took it, with every metric and your existing history.
 - A **Weigh-in** event for every new weigh-in, with the weight and the change since
   the one before it.
 - Tape measurements such as waist and hips, for accounts on Fitdays 2.0.
-- Diagnostics, system health, and English and Dutch translations.
+- Diagnostics, system health, and English, Dutch, Simplified Chinese and Traditional Chinese translations.
 
 ## Installation
 
